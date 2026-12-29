@@ -11,7 +11,7 @@ async function fixture(t: TestContext) {
   return { root, file: join(root, "state.json") };
 }
 
-test("保留最近顺序、中文、空格和不同父目录下的同名项目", async (t) => {
+test("Keep history order, Unicode, spaces, and duplicate folder names in distinct paths", async (t) => {
   const { root, file } = await fixture(t);
   const first = join(root, "乙", "项目 1");
   const second = join(root, "甲", "项目 1");
@@ -24,7 +24,7 @@ test("保留最近顺序、中文、空格和不同父目录下的同名项目",
   assert.deepEqual(await readRecentProjects(file), [first, second]);
 });
 
-test("跳过失效目录、普通文件、非本地路径和异常条目", async (t) => {
+test("Ignore missing folders, files, remote URLs, and malformed entries", async (t) => {
   const { root, file } = await fixture(t);
   const recent = [
     file,
@@ -42,7 +42,7 @@ test("跳过失效目录、普通文件、非本地路径和异常条目", async
   assert.deepEqual(await readRecentProjects(file), [root]);
 });
 
-test("无历史记录时返回空列表，每次调用读取最新状态", async (t) => {
+test("Handle missing history and read fresh state on each invocation", async (t) => {
   const { root, file } = await fixture(t);
   assert.deepEqual(await readRecentProjects(file), []);
   await writeFile(file, JSON.stringify({ recent: [] }));
@@ -51,18 +51,18 @@ test("无历史记录时返回空列表，每次调用读取最新状态", async
   assert.deepEqual(await readRecentProjects(file), [root]);
 });
 
-test("区分损坏的 JSON、未知记录格式和读取失败", async (t) => {
+test("Distinguish invalid JSON, unknown formats, and read failures", async (t) => {
   const { root, file } = await fixture(t);
   await writeFile(file, "{");
   await assert.rejects(readRecentProjects(file), SyntaxError);
   for (const data of [null, {}, { recent: "folder" }]) {
     await writeFile(file, JSON.stringify(data));
-    await assert.rejects(readRecentProjects(file), /格式/);
+    await assert.rejects(readRecentProjects(file), /unexpected format/);
   }
   await assert.rejects(readRecentProjects(root), { code: "EISDIR" });
 });
 
-test("备注作为标题，同时保留原项目名、路径搜索与完整提示", () => {
+test("Use the alias as title and preserve search keywords and the full path tooltip", () => {
   const path = "/demo/samples/开发 工具/client";
   const item = projectLabel(path, "桌面端");
   assert.equal(item.title, "桌面端");

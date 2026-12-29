@@ -17,4 +17,3 @@ coverage/
 *.pem
 *.key
 state.json
-ai-encoding.md

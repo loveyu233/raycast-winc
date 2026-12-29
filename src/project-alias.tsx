@@ -26,8 +26,8 @@ export function ProjectAliasForm({ path, alias, onSaved }: AliasProps) {
       setSaving(false);
       await showToast({
         style: Toast.Style.Failure,
-        title: "无法保存项目备注",
-        message: error instanceof Error ? error.message : "请稍后重试。",
+        title: "Could Not Save Alias",
+        message: error instanceof Error ? error.message : "Try again later.",
       });
       return false;
     }
@@ -37,17 +37,17 @@ export function ProjectAliasForm({ path, alias, onSaved }: AliasProps) {
 
   return (
     <Form
-      navigationTitle="项目备注"
+      navigationTitle="Project Alias"
       isLoading={saving}
       actions={
         <ActionPanel>
-          <Action.SubmitForm title="保存备注" onSubmit={save} />
+          <Action.SubmitForm title="Save Alias" onSubmit={save} />
         </ActionPanel>
       }
     >
-      <Form.TextField id="alias" title="备注名" defaultValue={alias ?? ""} placeholder="例如：订单管理后台" autoFocus />
-      <Form.Description title="项目目录" text={projectLabel(path).subtitle.value} />
-      <Form.Description text="留空保存可恢复目录名。备注仅保存在 Raycast 中。" />
+      <Form.TextField id="alias" title="Alias" defaultValue={alias ?? ""} placeholder="e.g. Checkout API" autoFocus />
+      <Form.Description title="Folder" text={projectLabel(path).subtitle.value} />
+      <Form.Description text="Leave the alias blank to restore the folder name. Aliases are saved in Raycast." />
     </Form>
   );
 }

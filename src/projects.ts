@@ -17,7 +17,7 @@ export async function readRecentProjects(statePath = STATE_PATH): Promise<string
 
   const state: unknown = JSON.parse(json);
   if (!state || typeof state !== "object" || !("recent" in state) || !Array.isArray(state.recent)) {
-    throw new Error("Winc 的最近项目记录格式已变化，请检查 state.json。");
+    throw new Error("The recent project list in Winc’s state.json has an unexpected format.");
   }
 
   const paths = new Set<string>();

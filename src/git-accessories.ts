@@ -9,18 +9,21 @@ export function gitAccessories(status?: GitStatus): List.Item.Accessory[] {
   if (ahead || behind) {
     items.push({
       text: [ahead && "↑" + ahead, behind && "↓" + behind].filter(Boolean).join(" "),
-      tooltip: `相对本地上游记录，领先 ${ahead} 个提交，落后 ${behind} 个提交`,
+      tooltip: `${ahead} ahead and ${behind} behind the local upstream reference`,
     });
   }
   if (conflicts) {
     items.push({
-      tag: { value: `${conflicts} 冲突`, color: Color.Red },
-      tooltip: `共 ${changes} 项改动，其中 ${conflicts} 项冲突`,
+      tag: { value: `${conflicts} conflict${conflicts === 1 ? "" : "s"}`, color: Color.Red },
+      tooltip: `${conflicts} of ${changes} changes have conflicts`,
     });
   } else if (changes) {
-    items.push({ tag: { value: `${changes} 改动`, color: Color.Orange }, tooltip: "包含已暂存、未暂存和未跟踪的改动" });
+    items.push({
+      tag: { value: `${changes} change${changes === 1 ? "" : "s"}`, color: Color.Orange },
+      tooltip: "Includes staged, unstaged, and untracked changes",
+    });
   } else {
-    items.push({ icon: { source: Icon.CheckCircle, tintColor: Color.Green }, tooltip: "工作区干净" });
+    items.push({ icon: { source: Icon.CheckCircle, tintColor: Color.Green }, tooltip: "Clean working tree" });
   }
   return items;
 }

@@ -1,88 +1,43 @@
-# Winc for Raycast
+# Winc
 
-[简体中文](README.zh-CN.md)
+Find recent [Winc](https://winc.si/) projects in Raycast and check their Git status before opening them.
+This community extension works on macOS.
 
-Open a recent [Winc](https://winc.si/) project from [Raycast](https://www.raycast.com/) on macOS.
-Search by a name you remember, check the current Git branch and press Return to open the folder.
+## Get started
 
-This is an independent community extension. The list and command name are in English,
-with Chinese search prompts, alias controls and status messages.
+1. Install Winc and open at least one local folder in it.
+2. Search for **Winc** in Raycast and run **Search Recent Projects**.
+3. Type part of an alias, folder name, or path. Press Return to open the selected folder in Winc.
 
-## Install from source
+The list follows Winc’s recent project order. Each row shows the last two directory names.
+Hover over the path to see the full location.
 
-Install Winc and Raycast, start Raycast and open at least one local folder in Winc.
-Use Node.js 26 with npm and Git to build the extension.
+## Give a project an alias
 
-```sh
-git clone https://github.com/loveyu233/raycast-winc.git
-cd raycast-winc
-npm ci
-npm run dev
-```
-
-Search for `winc search` in Raycast. Once **Search Recent Projects** appears under **Winc**,
-press Ctrl+C in the terminal to stop the watcher. The command stays installed.
-To update an existing local installation after editing the source, run `npm run install:local`.
-
-## Find and label projects
-
-| Action                                                   | Shortcut          |
-| -------------------------------------------------------- | ----------------- |
-| Choose a project and open it in Winc                     | ↑ / ↓ then Return |
-| Add or edit an alias                                     | ⌘ E               |
-| Save the alias, or clear the field and save to remove it | ⌘ Return          |
-| Cancel editing                                           | Esc               |
-| View available actions                                   | ⌘ K               |
-
-For example, give `shop/api` the alias **Checkout**. Search for either `Checkout` or `api`
-to find it. Each row shows the last two directory names. Hover over the path to see the
-full location. An alias never renames a folder.
+Select a folder and press **⌘ E**. Enter an alias and press **⌘ Return** to save.
+For example, label `shop/api` as **Checkout API**. Both the alias and original name remain searchable.
+Clear the field and save to restore the folder name. Press Escape to cancel editing.
 
 ## Read Git status
 
-The extension runs local `git status` checks in the background each time the list opens.
+The list loads before Git checks finish. Each time you run the command, the extension checks
+up to four folders at a time with the system Git executable (`/usr/bin/git`).
 
-- A green check means a clean working tree. A detached HEAD shows a short commit ID.
-- Orange shows the number of changed entries, including staged, unstaged and untracked items.
-  Git can count an entire untracked folder as one entry.
-- Red shows conflicts. Hover over the count to see the total number of changes.
-- `↑2 ↓1` means two commits ahead of and one behind the locally recorded upstream.
-  The extension never runs `git fetch`.
+- A green check means the working tree is clean. A detached HEAD shows a short commit ID.
+- An orange count includes staged, unstaged, and untracked entries. An untracked folder can count as one entry.
+- A red count shows conflicts. Hover over it to see the total number of changes.
+- `↑2 ↓1` means two commits ahead of and one behind the locally recorded upstream. The command never runs `git fetch`.
 
-A folder without Git has no badge. Missing Git, errors or a four-second timeout also hide the badge.
-The command uses `/usr/bin/git` and runs at most four checks at once.
+Folders outside a Git working tree have no badge. If Git is unavailable or a check fails or takes
+longer than four seconds, the folder still opens normally.
 
-## Data and privacy
+## Data and troubleshooting
 
-The command reads the `recent` array in `~/Library/Application Support/winc/state.json`,
-preserves its order and skips duplicate or inaccessible paths. It does not write to Winc's history.
-Opening a folder in Winc can update that history.
+The extension reads the `recent` array in `~/Library/Application Support/winc/state.json`.
+Winc manages this file. The extension skips duplicates and inaccessible folders, and never edits the history.
+If the list is empty, open a local folder in Winc and run the command again.
+Winc’s internal file format may change. This extension was tested with Winc 0.4.0.
 
-Raycast LocalStorage stores aliases keyed by absolute path. Moving a folder requires a new alias.
-The extension has no analytics or upload service. Paths, aliases and branch names can appear
-on screen. Redact them before sharing screenshots or error messages.
-
-If the list is empty, open a folder in Winc and run the command again. The state file is internal
-to Winc and its format may change. The reader is in [src/projects.ts](src/projects.ts).
-Tested with Winc 0.4.0 and Raycast 2.18.1 on macOS.
-
-## Development
-
-```sh
-npm run format:check
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run bundle
-```
-
-The build goes to `dist/`. The optional bundle is `winc.rayext`.
-Use `npm run bundle` so source maps contain relative paths instead of the build machine’s home directory.
-Neither belongs in Git. The [extension icon](artwork/winc.svg) is original artwork.
-
-## License
-
-The original code and artwork are available under your choice of the
-[BSD Zero Clause License](LICENSE) or the [MIT License](LICENSE-MIT) (`0BSD OR MIT`).
-The Raycast manifest selects MIT. Third-party dependencies retain their own licenses.
+Aliases are stored in Raycast’s LocalStorage by absolute path. Moving a project requires a new alias.
+The extension does not upload your history or run analytics. Hide private paths, aliases, and branch
+names before sharing screenshots or error messages.

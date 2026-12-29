@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parseGitStatus, readGitStatus } from "../src/git.ts";
 
-test("检测普通目录、干净仓库、未跟踪和暂存改动以及分离的 HEAD", async (t) => {
+test("Detect ordinary folders, clean repositories, changes, and detached HEAD", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "winc 中文项目 "));
   t.after(() => rm(root, { recursive: true, force: true }));
   const git = (...args: string[]) =>
@@ -34,7 +34,7 @@ test("检测普通目录、干净仓库、未跟踪和暂存改动以及分离�
   assert.equal(await readGitStatus(root, controller.signal), undefined);
 });
 
-test("解析分支分歧和冲突，重命名的旧路径即使与 Git 记录同形也不能多算", () => {
+test("Parse divergence and conflicts without counting the original path of a rename twice", () => {
   const records = [
     "# branch.head feat/备注",
     "# branch.upstream origin/feat/备注",

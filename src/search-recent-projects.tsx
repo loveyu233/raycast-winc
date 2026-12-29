@@ -50,8 +50,8 @@ async function openProject(path: string) {
   } catch (error) {
     await showToast({
       style: Toast.Style.Failure,
-      title: "无法用 Winc 打开项目",
-      message: error instanceof Error ? error.message : "请确认 Winc 已安装且项目目录可访问。",
+      title: "Could Not Open Project in Winc",
+      message: error instanceof Error ? error.message : "Check that Winc is installed and the folder is accessible.",
     });
     return;
   }
@@ -67,7 +67,7 @@ export default function SearchRecentProjects() {
 
   useEffect(() => {
     const savedAliases = LocalStorage.allItems<Aliases>().catch(() => {
-      void showToast({ style: Toast.Style.Failure, title: "无法读取备注，暂时显示目录名" });
+      void showToast({ style: Toast.Style.Failure, title: "Could Not Load Aliases" });
       return {};
     });
     Promise.all([readRecentProjects(), savedAliases]).then(
@@ -78,27 +78,27 @@ export default function SearchRecentProjects() {
       (reason: unknown) => {
         setError(
           reason instanceof SyntaxError
-            ? "Winc 的 state.json 不是有效的 JSON，请稍后重试。"
+            ? "Winc’s state.json contains invalid JSON. Try again later."
             : reason instanceof Error
               ? reason.message
-              : "请检查 Winc 的历史记录和目录读取权限。",
+              : "Check that Raycast can read Winc’s history and your project folders.",
         );
       },
     );
   }, []);
 
   return (
-    <List isLoading={!projects && !error} searchBarPlaceholder="搜索备注、项目名称或路径…">
+    <List isLoading={!projects && !error} searchBarPlaceholder="Search by alias, project name, or path…">
       {error ? (
-        <List.EmptyView icon={Icon.ExclamationMark} title="无法读取 Winc 最近项目" description={error} />
+        <List.EmptyView icon={Icon.ExclamationMark} title="Could Not Load Recent Projects" description={error} />
       ) : projects?.length === 0 ? (
         <List.EmptyView
           icon={Icon.Folder}
-          title="暂无可用项目"
-          description="在 Winc 中打开一个文件夹后，再运行此命令。"
+          title="No Recent Projects"
+          description="Open a local folder in Winc, then run this command again."
         />
       ) : (
-        <List.EmptyView icon={Icon.MagnifyingGlass} title="没有匹配的项目" />
+        <List.EmptyView icon={Icon.MagnifyingGlass} title="No Matching Projects" />
       )}
       <List.Section title="Recent Projects">
         {projects?.map((path) => (
@@ -112,7 +112,7 @@ export default function SearchRecentProjects() {
               <ActionPanel>
                 <Action title="Open in Winc" icon="winc.png" onAction={() => openProject(path)} />
                 <Action.Push
-                  title={aliases[path] ? "编辑备注" : "添加备注"}
+                  title={aliases[path] ? "Edit Alias" : "Add Alias"}
                   icon={Icon.Pencil}
                   shortcut={Keyboard.Shortcut.Common.Edit}
                   target={
