@@ -75,7 +75,7 @@ export default function SearchRecentProjects() {
 
   return (
     <List isLoading={isLoading} searchBarPlaceholder="搜索备注、项目名称或路径…">
-      {error ? (
+      {isLoading ? null : error ? (
         <List.EmptyView
           icon={Icon.ExclamationMark}
           title="无法读取 Winc 最近项目"
