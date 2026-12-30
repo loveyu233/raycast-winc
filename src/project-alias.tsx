@@ -1,4 +1,5 @@
-import { Action, ActionPanel, Form, LocalStorage, showToast, Toast, useNavigation } from "@raycast/api";
+import { Action, ActionPanel, Form, LocalStorage, useNavigation } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import { useState } from "react";
 import { projectLabel } from "./projects";
 
@@ -24,11 +25,7 @@ export function ProjectAliasForm({ path, alias, onSaved }: AliasProps) {
       }
     } catch (error) {
       setSaving(false);
-      await showToast({
-        style: Toast.Style.Failure,
-        title: "无法保存项目备注",
-        message: error instanceof Error ? error.message : "请稍后重试。",
-      });
+      await showFailureToast(error, { title: "无法保存项目备注" });
       return false;
     }
     onSaved(name);

@@ -50,7 +50,10 @@ The extension runs local `git status` checks in the background each time the lis
   The extension never runs `git fetch`.
 
 A folder without Git has no badge. Missing Git, errors or a four-second timeout also hide the badge.
-The command uses `/usr/bin/git` and runs at most four checks at once.
+The command runs at most four Git checks at once.
+
+Git is optional. The extension checks the developer directory selected by `xcode-select -p` and uses
+its Git executable directly. If Xcode or Command Line Tools are unavailable, Git badges are hidden.
 
 ## Data and privacy
 
@@ -62,6 +65,7 @@ Raycast LocalStorage stores aliases keyed by absolute path. Moving a folder requ
 The extension has no analytics or upload service. Paths, aliases and branch names can appear
 on screen. Redact them before sharing screenshots or error messages.
 
+If reading the history fails, choose **Retry** (⌘ R) to reload it without leaving the command.
 If the list is empty, open a folder in Winc and run the command again. The state file is internal
 to Winc and its format may change. The reader is in [src/projects.ts](src/projects.ts).
 Tested with Winc 0.4.0 and Raycast 2.18.1 on macOS.

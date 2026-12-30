@@ -8,9 +8,8 @@ import {
   LocalStorage,
   open,
   PopToRootType,
-  showToast,
-  Toast,
 } from "@raycast/api";
+import { showFailureToast, usePromise } from "@raycast/utils";
 import { useEffect, useState } from "react";
 import { readGitStatus, type GitStatus } from "./git";
 import { gitAccessories } from "./git-accessories";
@@ -48,49 +47,54 @@ async function openProject(path: string) {
   try {
     await open(path, "com.deeix.winc");
   } catch (error) {
-    await showToast({
-      style: Toast.Style.Failure,
-      title: "无法用 Winc 打开项目",
-      message: error instanceof Error ? error.message : "请确认 Winc 已安装且项目目录可访问。",
-    });
+    await showFailureToast(error, { title: "无法用 Winc 打开项目" });
     return;
   }
   await closeMainWindow({ clearRootSearch: true, popToRootType: PopToRootType.Immediate });
 }
 
-export default function SearchRecentProjects() {
-  const [projects, setProjects] = useState<string[]>();
-  const [error, setError] = useState<string>();
+async function loadProjects() {
+  const savedAliases = LocalStorage.allItems<Aliases>().catch((error: unknown) => {
+    void showFailureToast(error, { title: "无法读取备注，暂时显示目录名" });
+    return {};
+  });
+  const [projects, aliases] = await Promise.all([readRecentProjects(), savedAliases]);
+  return { projects, aliases };
+}
 
+export default function SearchRecentProjects() {
   const [aliases, setAliases] = useState<Aliases>({});
+  const { data, error, isLoading, revalidate } = usePromise(loadProjects, [], {
+    onData: (result) => setAliases(result.aliases),
+    onError: () => {
+      // Show the error and retry action inline, without a duplicate toast.
+    },
+  });
+  const projects = data?.projects;
   const statuses = useGitStatuses(projects);
 
-  useEffect(() => {
-    const savedAliases = LocalStorage.allItems<Aliases>().catch(() => {
-      void showToast({ style: Toast.Style.Failure, title: "无法读取备注，暂时显示目录名" });
-      return {};
-    });
-    Promise.all([readRecentProjects(), savedAliases]).then(
-      ([paths, names]) => {
-        setAliases(names);
-        setProjects(paths);
-      },
-      (reason: unknown) => {
-        setError(
-          reason instanceof SyntaxError
-            ? "Winc 的 state.json 不是有效的 JSON，请稍后重试。"
-            : reason instanceof Error
-              ? reason.message
-              : "请检查 Winc 的历史记录和目录读取权限。",
-        );
-      },
-    );
-  }, []);
-
   return (
-    <List isLoading={!projects && !error} searchBarPlaceholder="搜索备注、项目名称或路径…">
+    <List isLoading={isLoading} searchBarPlaceholder="搜索备注、项目名称或路径…">
       {error ? (
-        <List.EmptyView icon={Icon.ExclamationMark} title="无法读取 Winc 最近项目" description={error} />
+        <List.EmptyView
+          icon={Icon.ExclamationMark}
+          title="无法读取 Winc 最近项目"
+          description={
+            error instanceof SyntaxError ? "Winc 的 state.json 不是有效的 JSON，请稍后重试。" : error.message
+          }
+          actions={
+            <ActionPanel>
+              <Action
+                title="重试"
+                icon={Icon.ArrowClockwise}
+                shortcut={Keyboard.Shortcut.Common.Refresh}
+                onAction={async () => {
+                  await revalidate();
+                }}
+              />
+            </ActionPanel>
+          }
+        />
       ) : projects?.length === 0 ? (
         <List.EmptyView
           icon={Icon.Folder}
